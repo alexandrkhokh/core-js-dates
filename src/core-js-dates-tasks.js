@@ -164,7 +164,6 @@ function formatDate(date) {
   return `${Number(month) + 1}/${day}/${year}, ${hours === 12 ? 12 : hours % 12}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')} ${hours > 11 ? 'P' : 'A'}M`;
 }
 
-
 /**
  * Returns the total number of weekend days (Saturdays and Sundays) in a specified month and year.
  *
