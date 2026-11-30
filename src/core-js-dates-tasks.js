@@ -110,8 +110,9 @@ function getCountDaysInMonth(month, year) {
  * '2024-02-01T00:00:00.000Z', '2024-02-02T00:00:00.000Z'  => 2
  * '2024-02-01T00:00:00.000Z', '2024-02-12T00:00:00.000Z'  => 12
  */
-function getCountDaysOnPeriod(/* dateStart, dateEnd */) {
-  throw new Error('Not implemented');
+function getCountDaysOnPeriod(dateStart, dateEnd) {
+  const different = new Date(dateEnd).getTime() - new Date(dateStart).getTime();
+  return different / (1000 * 3600 * 24) + 1;
 }
 
 /**
@@ -131,8 +132,14 @@ function getCountDaysOnPeriod(/* dateStart, dateEnd */) {
  * '2024-02-02', { start: '2024-02-02', end: '2024-03-02' } => true
  * '2024-02-10', { start: '2024-02-02', end: '2024-03-02' } => true
  */
-function isDateInPeriod(/* date, period */) {
-  throw new Error('Not implemented');
+function isDateInPeriod(date, period) {
+  const { start, end } = period;
+  const now = new Date(date);
+  const startDate = new Date(start);
+  const endDate = new Date(end);
+  return (
+    now.getTime() >= startDate.getTime() && now.getTime() <= endDate.getTime()
+  );
 }
 
 /**
@@ -146,9 +153,17 @@ function isDateInPeriod(/* date, period */) {
  * '1999-01-05T02:20:00.000Z' => '1/5/1999, 2:20:00 AM'
  * '2010-12-15T22:59:00.000Z' => '12/15/2010, 10:59:00 PM'
  */
-function formatDate(/* date */) {
-  throw new Error('Not implemented');
+function formatDate(date) {
+  const now = new Date(date);
+  const day = now.getUTCDate();
+  const month = now.getUTCMonth();
+  const year = now.getUTCFullYear();
+  const hours = now.getUTCHours();
+  const minutes = now.getUTCMinutes();
+  const seconds = now.getUTCSeconds();
+  return `${Number(month) + 1}/${day}/${year}, ${hours === 12 ? 12 : hours % 12}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')} ${hours > 11 ? 'P' : 'A'}M`;
 }
+
 
 /**
  * Returns the total number of weekend days (Saturdays and Sundays) in a specified month and year.
@@ -162,8 +177,16 @@ function formatDate(/* date */) {
  * 12, 2023 => 10
  * 1, 2024 => 8
  */
-function getCountWeekendsInMonth(/* month, year */) {
-  throw new Error('Not implemented');
+function getCountWeekendsInMonth(month, year) {
+  const daysCountInMonth = new Date(year, month, 0).getDate();
+  let weekendsCount = 0;
+  for (let i = 1; i <= daysCountInMonth; i += 1) {
+    const checkDay = new Date(year, month - 1, i).getDay();
+    if (checkDay === 6 || checkDay === 0) {
+      weekendsCount += 1;
+    }
+  }
+  return weekendsCount;
 }
 
 /**
@@ -179,8 +202,15 @@ function getCountWeekendsInMonth(/* month, year */) {
  * Date(2024, 0, 31) => 5
  * Date(2024, 1, 23) => 8
  */
-function getWeekNumberByDate(/* date */) {
-  throw new Error('Not implemented');
+function getWeekNumberByDate(date) {
+  const targetDate = new Date(date.getTime());
+  targetDate.setHours(0, 0, 0, 0);
+  const dayOfWeek = targetDate.getDay() || 7;
+  targetDate.setDate(targetDate.getDate() + (4 - dayOfWeek));
+  const firstDayOfYear = new Date(targetDate.getFullYear(), 0, 1);
+  const timeDiff = targetDate.getTime() - firstDayOfYear.getTime();
+  const daysSinceFirstDay = Math.floor(timeDiff / (24 * 60 * 60 * 1000)) + 1;
+  return Math.ceil(daysSinceFirstDay / 7);
 }
 
 /**
@@ -194,8 +224,17 @@ function getWeekNumberByDate(/* date */) {
  * Date(2024, 0, 13) => Date(2024, 8, 13)
  * Date(2023, 1, 1) => Date(2023, 9, 13)
  */
-function getNextFridayThe13th(/* date */) {
-  throw new Error('Not implemented');
+function getNextFridayThe13th(date) {
+  const currentDate = new Date(date);
+  currentDate.setHours(0, 0, 0, 0);
+
+  currentDate.setDate(13);
+
+  while (currentDate.getDay() !== 5) {
+    currentDate.setMonth(currentDate.getMonth() + 1);
+    currentDate.setDate(13);
+  }
+  return currentDate;
 }
 
 /**
@@ -209,10 +248,22 @@ function getNextFridayThe13th(/* date */) {
  * Date(2024, 5, 1) => 2
  * Date(2024, 10, 10) => 4
  */
-function getQuarter(/* date */) {
-  throw new Error('Not implemented');
+function getQuarter(date) {
+  const currentDate = new Date(date);
+  const firstQuarterOfYear = new Date(currentDate.getFullYear(), 2, 31);
+  const secondQuarterOfYear = new Date(currentDate.getFullYear(), 5, 30);
+  const thirdQuarterOfYear = new Date(currentDate.getFullYear(), 9, 31);
+  if (currentDate.getTime() > thirdQuarterOfYear.getTime()) {
+    return 4;
+  }
+  if (currentDate.getTime() > secondQuarterOfYear.getTime()) {
+    return 3;
+  }
+  if (currentDate.getTime() > firstQuarterOfYear.getTime()) {
+    return 2;
+  }
+  return 1;
 }
-
 /**
  * Generates an employee's work schedule within a specified date range, based on a pattern of working and off days.
  * The start and end dates of the period are inclusive.
